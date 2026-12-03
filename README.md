@@ -93,7 +93,33 @@ $api->sendMessage(
 
 - `$client` — PSR-18 HTTP client;
 - `$requestFactory` — PSR-17 HTTP request factory;
-- `$streamFactory` — PSR-17 HTTP stream factory.
+- `$streamFactory` — PSR-17 HTTP stream factory;
+- `$longPollingClient` — PSR-18 HTTP client for long polling requests, `null` by default (see below). When `null`,
+  `$client` is used.
+
+#### Long polling
+
+When `getUpdates()` is called with a `timeout`, Telegram may hold the request for up to that many seconds before
+responding. `PsrTransport` has no timeouts of its own and sends such a request as a regular GET request, so the HTTP
+client must not interrupt it while the server is holding it: the client timeout, if configured, must be longer than
+the long polling timeout. A timeout short enough for regular requests is usually too short for long polling, so pass
+a separate client for long polling requests as `$longPollingClient`:
+
+```php
+$client = new Client($responseFactory, $streamFactory, [
+    CURLOPT_TIMEOUT => 10, // regular requests
+]);
+$longPollingClient = new Client($responseFactory, $streamFactory, [
+    CURLOPT_TIMEOUT => 60, // longer than the `timeout` passed to `getUpdates()`
+]);
+
+$transport = new PsrTransport(
+    $client,
+    $requestFactory,
+    $streamFactory,
+    longPollingClient: $longPollingClient,
+);
+```
 
 ### PSR webhook response factory
 

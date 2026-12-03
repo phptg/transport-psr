@@ -22,15 +22,31 @@ use function is_resource;
  */
 final readonly class PsrTransport implements TransportInterface
 {
+    /**
+     * @param ClientInterface $client PSR-18 HTTP client for regular requests.
+     * @param ClientInterface|null $longPollingClient PSR-18 HTTP client for long polling requests, that is
+     * `getUpdates()` with a `timeout`. The server may hold such a request for up to the timeout, so this client,
+     * when configured, must not have a request timeout shorter than it. `null` means `$client` is used.
+     */
     public function __construct(
         private ClientInterface $client,
         private RequestFactoryInterface $requestFactory,
         private StreamFactoryInterface $streamFactory,
+        private ?ClientInterface $longPollingClient = null,
     ) {}
 
     public function get(string $url): ApiResponse
     {
         return $this->send(
+            $this->client,
+            $this->requestFactory->createRequest('GET', $url),
+        );
+    }
+
+    public function longPoll(string $url, int $timeout): ApiResponse
+    {
+        return $this->send(
+            $this->longPollingClient ?? $this->client,
             $this->requestFactory->createRequest('GET', $url),
         );
     }
@@ -46,7 +62,7 @@ final readonly class PsrTransport implements TransportInterface
             $request = $request->withHeader($name, $value);
         }
 
-        return $this->send($request);
+        return $this->send($this->client, $request);
     }
 
     public function postWithFiles(string $url, array $data, array $files): ApiResponse
@@ -72,7 +88,7 @@ final readonly class PsrTransport implements TransportInterface
             ->withHeader('Content-Type', $contentType)
             ->withBody($body);
 
-        return $this->send($request);
+        return $this->send($this->client, $request);
     }
 
     public function downloadFile(string $url): mixed
@@ -116,9 +132,9 @@ final readonly class PsrTransport implements TransportInterface
         return $stream;
     }
 
-    private function send(RequestInterface $request): ApiResponse
+    private function send(ClientInterface $client, RequestInterface $request): ApiResponse
     {
-        $response = $this->client->sendRequest($request);
+        $response = $client->sendRequest($request);
 
         $body = $response->getBody();
         if ($body->isSeekable()) {
