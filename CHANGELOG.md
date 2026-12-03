@@ -1,6 +1,6 @@
 # PSR Transport for Telegram Bot API Change Log
 
-## 0.4 under development
+## 0.4 December 3, 2026
 
 - New #48: Add `PsrTransport::longPoll()` with support for long polling in `phptg/bot-api` `^0.25` and the
   `PsrTransport` constructor parameter `$longPollingClient` — a separate PSR-18 HTTP client for long polling requests,
