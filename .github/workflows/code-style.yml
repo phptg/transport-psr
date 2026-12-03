@@ -2,6 +2,15 @@ name: Code Style
 
 on:
   pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.php-cs-fixer.dist.php'
+      - 'rector.php'
+      - 'tools/php-cs-fixer/composer.json'
+      - 'tools/rector/composer.json'
+      - 'composer.json'
+      - '.github/workflows/code-style.yml'
 
 permissions: {}
 
@@ -37,7 +46,7 @@ jobs:
         run: composer cs-fix
 
       - name: Run Rector
-        run: ./vendor/bin/rector --output-format=github
+        run: ./vendor/bin/rector
 
       - name: Commit changes
         env:

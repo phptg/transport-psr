@@ -1,10 +1,16 @@
 name: static analysis
 
 on:
-  pull_request:
   push:
-    branches:
-      - master
+    branches: [ 'master' ]
+    paths: &paths
+      - 'src/**'
+      - 'tests/**'
+      - 'phpstan.dist.neon'
+      - 'composer.json'
+      - '.github/workflows/static.yml'
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: read

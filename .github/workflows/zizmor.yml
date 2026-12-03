@@ -20,9 +20,7 @@ jobs:
     name: Run zizmor
     runs-on: ubuntu-latest
     permissions:
-      security-events: write # needed to upload SARIF results to GitHub Security tab
-      contents: read         # needed to clone the repo
-      actions: read          # needed for upload-sarif to read workflow run info
+      contents: read # needed to clone the repo
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

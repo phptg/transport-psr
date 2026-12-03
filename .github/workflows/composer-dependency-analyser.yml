@@ -1,9 +1,17 @@
 name: Composer Dependency Analyser
 
 on:
-  pull_request:
   push:
     branches: [ 'master' ]
+    paths: &paths
+      - 'src/**'
+      - 'tests/**'
+      - 'composer-dependency-analyser.php'
+      - 'tools/composer-dependency-analyser/composer.json'
+      - 'composer.json'
+      - '.github/workflows/composer-dependency-analyser.yml'
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: read

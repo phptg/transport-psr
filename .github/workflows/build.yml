@@ -1,9 +1,16 @@
 name: build
 
 on:
-  pull_request:
   push:
     branches: [ 'master' ]
+    paths: &paths
+      - 'src/**'
+      - 'tests/**'
+      - 'phpunit.xml.dist'
+      - 'composer.json'
+      - '.github/workflows/build.yml'
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: read
@@ -57,7 +64,7 @@ jobs:
         run: vendor/bin/phpunit --colors=always --coverage-clover=coverage.xml
 
       - name: Upload coverage to Coveralls
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && !matrix.prefer-lowest # one upload per PHP version is enough
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           file: ./coverage.xml
