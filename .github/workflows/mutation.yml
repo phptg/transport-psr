@@ -1,9 +1,18 @@
 name: mutation test
 
 on:
-  pull_request:
   push:
     branches: [ 'master' ]
+    paths: &paths
+      - 'src/**'
+      - 'tests/**'
+      - 'phpunit.xml.dist'
+      - 'infection.json.dist'
+      - 'tools/infection/composer.json'
+      - 'composer.json'
+      - '.github/workflows/mutation.yml'
+  pull_request:
+    paths: *paths
 
 permissions:
   contents: read

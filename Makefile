@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := help
 
 zizmor: ARGS ?= --persona auditor --color always
-zizmor: ## Run zizmor security audit (1.25.2)
+zizmor: ## Run zizmor security audit (1.33.1)
 	docker run \
       --volume .:/project:ro \
       --rm \
-      ghcr.io/zizmorcore/zizmor@sha256:14ea7f5cc7c67933394a35b5a38a277397818d232602635edb2010b313afb110 \
+      ghcr.io/zizmorcore/zizmor@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 \
       $(ARGS) /project
 
 # Output the help for each task, see https://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
