@@ -51,6 +51,105 @@ final class PsrTransportTest extends TestCase
         assertSame(201, $response->statusCode);
     }
 
+    public function testLongPoll(): void
+    {
+        $httpRequest = new Request();
+
+        $client = $this->createMock(ClientInterface::class);
+        $client
+            ->expects($this->once())
+            ->method('sendRequest')
+            ->with($httpRequest)
+            ->willReturn(new Response(200));
+
+        $requestFactory = $this->createMock(RequestFactoryInterface::class);
+        $requestFactory
+            ->expects($this->once())
+            ->method('createRequest')
+            ->with('GET', '//url/getUpdates?timeout=25')
+            ->willReturn($httpRequest);
+
+        $transport = new PsrTransport(
+            $client,
+            $requestFactory,
+            new StreamFactory(),
+        );
+
+        $response = $transport->longPoll('//url/getUpdates?timeout=25', 25);
+
+        assertSame(200, $response->statusCode);
+    }
+
+    public function testLongPollWithLongPollingClient(): void
+    {
+        $httpRequest = new Request();
+
+        $client = $this->createMock(ClientInterface::class);
+        $client
+            ->expects($this->never())
+            ->method('sendRequest');
+
+        $longPollingClient = $this->createMock(ClientInterface::class);
+        $longPollingClient
+            ->expects($this->once())
+            ->method('sendRequest')
+            ->with($httpRequest)
+            ->willReturn(new Response(200));
+
+        $requestFactory = $this->createMock(RequestFactoryInterface::class);
+        $requestFactory
+            ->expects($this->once())
+            ->method('createRequest')
+            ->with('GET', '//url/getUpdates?timeout=25')
+            ->willReturn($httpRequest);
+
+        $transport = new PsrTransport(
+            $client,
+            $requestFactory,
+            new StreamFactory(),
+            $longPollingClient,
+        );
+
+        $response = $transport->longPoll('//url/getUpdates?timeout=25', 25);
+
+        assertSame(200, $response->statusCode);
+    }
+
+    public function testGetWithLongPollingClientUsesMainClient(): void
+    {
+        $httpRequest = new Request();
+
+        $client = $this->createMock(ClientInterface::class);
+        $client
+            ->expects($this->once())
+            ->method('sendRequest')
+            ->with($httpRequest)
+            ->willReturn(new Response(200));
+
+        $longPollingClient = $this->createMock(ClientInterface::class);
+        $longPollingClient
+            ->expects($this->never())
+            ->method('sendRequest');
+
+        $requestFactory = $this->createMock(RequestFactoryInterface::class);
+        $requestFactory
+            ->expects($this->once())
+            ->method('createRequest')
+            ->with('GET', '//url/getMe')
+            ->willReturn($httpRequest);
+
+        $transport = new PsrTransport(
+            $client,
+            $requestFactory,
+            new StreamFactory(),
+            $longPollingClient,
+        );
+
+        $response = $transport->get('//url/getMe');
+
+        assertSame(200, $response->statusCode);
+    }
+
     public function testPost(): void
     {
         $httpRequest = new Request();
